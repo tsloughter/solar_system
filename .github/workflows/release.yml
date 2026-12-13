@@ -31,8 +31,9 @@ jobs:
           unzip -q editor.zip
           install -Dm755 Godot_v4.7.2-stable_linux.x86_64 bin/godot
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-          unzip -qj templates.tpz templates/linux_release.x86_64 templates/version.txt \
-            -d "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$templates"
+          unzip -qj templates.tpz templates/linux_release.x86_64 templates/version.txt -d "$templates"
 
       - name: Export and package Solar Explorer
         run: bash packaging/linux.sh
