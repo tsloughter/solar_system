@@ -1,0 +1,68 @@
+name: Linux release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install Flatpak and Godot 4.7.2
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends flatpak
+          base=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+          curl -fsSL --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o editor.zip
+          curl -fsSL --retry 3 "$base/Godot_v4.7.2-stable_export_templates.tpz" -o templates.tpz
+          sha256sum --check <<'SUMS'
+          cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  editor.zip
+          f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  templates.tpz
+          SUMS
+          unzip -q editor.zip
+          install -Dm755 Godot_v4.7.2-stable_linux.x86_64 bin/godot
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          unzip -qj templates.tpz templates/linux_release.x86_64 templates/version.txt \
+            -d "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+
+      - name: Export and package Solar Explorer
+        run: bash packaging/linux.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/solar-explorer-linux-x86_64.tar.gz
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/solar-explorer-linux-x86_64.flatpak
+          archive: false
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+
+      - name: Attach both packages to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload --repo "$GITHUB_REPOSITORY" --clobber -- "$TAG" \
+            solar-explorer-linux-x86_64.tar.gz solar-explorer-linux-x86_64.flatpak

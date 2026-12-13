@@ -17,6 +17,8 @@ fov = 48.0
 near = 0.05
 far = 1200.0
 
+[node name="Narration" type="AudioStreamPlayer" parent="."]
+
 [node name="HUD" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15

@@ -7,6 +7,9 @@ run_godot() {
         godot4 --path "$PWD" "$@"
     elif command -v godot >/dev/null; then
         godot --path "$PWD" "$@"
+    elif [ -n "${WAYLAND_DISPLAY:-}" ] && [ -S "${XDG_RUNTIME_DIR:-}/$WAYLAND_DISPLAY" ]; then
+        flatpak run --socket=wayland --nosocket=x11 org.godotengine.Godot \
+            --display-driver wayland --path "$PWD" "$@"
     else
         flatpak run org.godotengine.Godot --path "$PWD" "$@"
     fi

@@ -134,9 +134,10 @@ func _draw() -> void:
 		_text(NAMES[i], p+Vector2(0, 47), 15, GOLD if i == current else MUTED)
 		actions[Rect2(p-Vector2(46,36), Vector2(92,96))] = travel.emit.bind(i)
 	var footer := Vector2(center.x, size.y-36)
-	_keys(footer-Vector2(235,0), ["A", "D"], "Fly")
-	_keys(footer-Vector2(110,0), ["\u2190", "\u2191", "\u2193", "\u2192"], "Orbit")
-	_keys(footer+Vector2(105,0), ["Space"], "Play" if paused else "Pause")
+	_keys(footer-Vector2(300,0), ["A", "D"], "Fly")
+	_keys(footer-Vector2(174,0), ["\u2190", "\u2191", "\u2193", "\u2192"], "Orbit")
+	_keys(footer+Vector2(32,0), ["R"], "Listen again")
+	_keys(footer+Vector2(186,0), ["Space"], "Play" if paused else "Pause")
 
 
 func _input(event: InputEvent) -> void:

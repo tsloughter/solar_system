@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Solar Explorer
+Comment=Fly from the Sun to the eight planets
+Exec=solar-explorer
+Icon=org.solarexplorer.SolarExplorer
+Categories=Education;Astronomy;
+Terminal=false

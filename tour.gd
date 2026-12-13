@@ -7,6 +7,7 @@ const TILT_LIMIT = 1.50
 
 @onready var system: System = $System
 @onready var camera: Camera3D = $Camera
+@onready var narration: AudioStreamPlayer = $Narration
 @onready var hud = $HUD
 
 var current := 0
@@ -26,6 +27,12 @@ func _ready() -> void:
 	hud.pause_pressed.connect(toggle_pause)
 	hud.fullscreen_pressed.connect(toggle_fullscreen)
 	_dock()
+	_narrate()
+
+
+func _narrate() -> void:
+	narration.stream = load("res://assets/voice/%s.ogg" % System.NAMES[current].to_lower())
+	narration.play()
 
 
 func _direction(angles: Vector2) -> Vector3:
@@ -58,6 +65,7 @@ func travel(index: int) -> void:
 	requested = wrapi(index, 0, System.NAMES.size())
 	if destination != current or requested == current:
 		return
+	narration.stop()
 	destination = requested
 	elapsed = 0.0
 	var origin := system.worlds[current].position
@@ -101,6 +109,8 @@ func _fly(delta: float) -> void:
 		_dock()
 		if requested != current:
 			travel(requested)
+		else:
+			_narrate()
 
 
 func _process(delta: float) -> void:
@@ -135,6 +145,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_A: travel(requested - 1)
 			KEY_D: travel(requested + 1)
+			KEY_R:
+				if destination == current:
+					narration.play()
 			KEY_SPACE: toggle_pause()
 			KEY_F: toggle_fullscreen()
 			KEY_ESCAPE:
