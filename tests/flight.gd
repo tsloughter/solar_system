@@ -44,10 +44,17 @@ func _run() -> void:
 			tour._dock()
 			tour.travel(target)
 			var step: float = tour.duration/120.0
+			var distance := INF
 			for frame in 121:
 				var last: Basis = tour.camera.basis
 				tour._process(step)
-				assert(last.get_rotation_quaternion().angle_to(tour.camera.quaternion) < 0.30)
+				var turn := last.get_rotation_quaternion().angle_to(tour.camera.quaternion)
+				assert(turn < 0.30)
+				if frame >= 60:
+					var remaining := tour.camera.position.distance_to(worlds[target].position)
+					assert(remaining <= distance + .001, "Camera overshot %s" % worlds[target].name)
+					assert(turn/step < 2.0, "Abrupt turn toward %s" % worlds[target].name)
+					distance = remaining
 				for world in worlds:
 					var limit := world.scale.x * (2.28 if world.name == "Saturn" else 1.0)
 					assert(tour.camera.position.distance_to(world.position) > limit,

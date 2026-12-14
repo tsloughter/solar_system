@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Solar Explorer"
-run/main_scene="res://solar.tscn"
+run/main_scene="res://explorer.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [display]

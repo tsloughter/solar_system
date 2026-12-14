@@ -4,6 +4,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
 #include "noise.gdshaderinc"
 
 uniform bool solar;
+uniform vec3 star_tint = vec3(0.0);
 uniform vec3 air;
 varying vec2 point;
 varying vec2 light_dir;
@@ -62,6 +63,9 @@ void fragment() {
 	float h = max(0.0, length(point)-1.0);
 	if (solar) {
 		ALBEDO = corona(point, h);
+		if (star_tint.r > 0.0) {
+			ALBEDO = star_tint*ALBEDO.r + vec3(ALBEDO.b);
+		}
 	} else {
 		ALBEDO = air*(0.5*exp(-h*90.0) + 0.08*exp(-h*11.0))*clamp(dot(point, light_dir)+0.42, 0.08, 1.0);
 	}

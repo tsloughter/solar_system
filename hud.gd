@@ -3,6 +3,7 @@ extends Control
 signal travel(index: int)
 signal pause_pressed
 signal fullscreen_pressed
+signal home_pressed
 
 const NAMES = preload("res://system.gd").NAMES
 const FACTS = [
@@ -66,7 +67,7 @@ func _circle(center: Vector2, radius: float, action: Callable) -> void:
 	actions[Rect2(center-Vector2.ONE*radius, Vector2.ONE*radius*2)] = action
 
 
-func _header() -> void:
+func _header(menu := false) -> void:
 	var logo := Vector2(54, 45)
 	draw_circle(logo, 13, GOLD, false, 2.3, true)
 	var ring := PackedVector2Array()
@@ -74,7 +75,15 @@ func _header() -> void:
 		var angle := i*TAU/60
 		ring.append(logo + Vector2(21*cos(angle), 5*sin(angle)).rotated(-0.46))
 	draw_polyline(ring, GOLD, 2, true)
-	_text("Solar Explorer", Vector2(165, 45), 23, Color.WHITE, bold)
+	if menu:
+		_text("Solar Explorer", Vector2(165, 45), 23, Color.WHITE, bold)
+	else:
+		_text("Tours", Vector2(116, 45), 21, Color.WHITE, bold)
+		_keys(Vector2(157, 45), ["Esc"], "")
+		actions[Rect2(25, 17, 184, 56)] = home_pressed.emit
+	_fullscreen_button()
+	if menu:
+		return
 	var play := Vector2(size.x-110, 45)
 	_circle(play, 21, pause_pressed.emit)
 	if paused:
@@ -82,6 +91,9 @@ func _header() -> void:
 	else:
 		for x in [-4, 4]:
 			draw_line(play+Vector2(x,-7), play+Vector2(x,7), Color.WHITE, 3, true)
+
+
+func _fullscreen_button() -> void:
 	var expand := Vector2(size.x-56, 45)
 	_circle(expand, 21, fullscreen_pressed.emit)
 	for x in [-1, 1]:
@@ -92,7 +104,7 @@ func _header() -> void:
 
 func _keys(start: Vector2, keys: Array, label: String) -> void:
 	for key in keys:
-		var width := 60 if key == "Space" else 26
+		var width := maxi(26, ceili(regular.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x) + 14)
 		draw_style_box(keycap, Rect2(start-Vector2(0,12), Vector2(width,24)))
 		_text(key, start+Vector2(width/2.0,0), 14)
 		start.x += width + 4
@@ -141,6 +153,8 @@ func _draw() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for area in actions:
 			if area.has_point(event.position):

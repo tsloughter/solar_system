@@ -4,6 +4,9 @@ render_mode unshaded;
 #include "noise.gdshaderinc"
 
 uniform int body;
+uniform float fill_light = 0.13;
+uniform vec3 star_tint = vec3(0.0);
+uniform bool supergiant;
 uniform vec3 air;
 uniform sampler2D surface : source_color, filter_linear_mipmap;
 uniform sampler2D plasma : filter_linear_mipmap;
@@ -38,6 +41,13 @@ vec3 photosphere(vec3 n, vec2 uv, float rim) {
 		texture(plasma, n.xy*0.49 + 0.5 + warp).r, smoothstep(0.1, 0.5, abs(n.z)));
 	float heat = 0.29 + 0.54*base + 0.52*filament + 0.15*cells.x + 0.09*drift.x;
 	heat += -0.2*rim + 0.52*pow(rim, 11.0);
+	if (star_tint.r > 0.0) {
+		if (supergiant) {
+			// Broad convection cells break up the surface of the red supergiant.
+			heat += 0.66*turbulence(pos*2.7 + drift*0.4 + clock*0.046).x;
+		}
+		return star_tint*(0.43 + heat*0.95) + vec3(0.8)*smoothstep(0.62, 1.3, heat);
+	}
 	vec3 fire = mix(vec3(0.66, 0.055, 0.006), vec3(1.0, 0.33, 0.008), smoothstep(0.05, 0.51, heat));
 	fire = mix(fire, vec3(1.0, 0.8, 0.12), smoothstep(0.44, 0.87, heat));
 	fire = mix(fire, vec3(1.0, 1.0, 0.87), smoothstep(0.83, 1.12, heat));
@@ -82,7 +92,7 @@ vec3 planet(vec3 n, vec3 view, vec2 uv, float rim) {
 		}
 	}
 	float diffuse = pow(max(0.0, day+0.04), 0.58);
-	vec3 color = albedo*(0.13 + 1.04*diffuse*shade) + night;
+	vec3 color = albedo*(fill_light + 1.04*diffuse*shade) + night;
 	return color + air*(pow(rim, 3.0)*0.48 + pow(rim, 12.0)*0.64)*clamp(day+0.48, 0.12, 1.0);
 }
 

@@ -15,7 +15,7 @@ run_godot() {
     fi
 }
 
-if [ ! -f .godot/uid_cache.bin ]; then
+if [ ! -f .godot/uid_cache.bin ] || [ explorer.tscn -nt .godot/uid_cache.bin ]; then
     run_godot --headless --import
 fi
 run_godot "$@"

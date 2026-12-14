@@ -17,7 +17,7 @@ chmod +x "$app/solar-explorer"
 # Godot can exit successfully even when a script or resource failed to load.
 (
     cd "$app"
-    timeout 30 ./solar-explorer --headless --max-fps 60 --quit-after 330 2>&1 | tee "$work/startup.log"
+    timeout 30 ./solar-explorer --headless --max-fps 60 --quit-after 450 2>&1 | tee "$work/startup.log"
 )
 if grep 'ERROR:' "$work"/*.log; then
     exit 1

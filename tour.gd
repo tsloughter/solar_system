@@ -86,11 +86,16 @@ func _fly(delta: float) -> void:
 	var turn := smoothstep(0.0, 0.26, t)
 	var angles := Vector2(lerp_angle(orbit.x, launch_angles.x, turn), lerpf(orbit.y, launch_angles.y, turn))
 	var launch := origin + _direction(angles)*lerpf(_distance(current, _direction(orbit)), launch_radius, turn)
-	var approach := target + _direction(HOME)*_distance(destination, _direction(HOME))
 	var cruise := smoothstep(0.20, 1.0, t)
 	var lift := sin(PI*cruise)
 	var clearance := 13.0 if abs(destination-current) > 1 else 4.5
-	camera.position = launch.lerp(approach, cruise) + Vector3(0, clearance, 6.0)*lift
+	# Ease distance and heading separately. A straight chord can pass closer
+	# than the docking radius and whip around the target on inbound trips.
+	var offset := launch - target
+	var home := _direction(HOME)
+	var heading := offset.normalized().slerp(home, smoothstep(0.36, 1.0, t))
+	var radius := lerpf(_distance(destination, home), offset.length(), (1.0-cruise)*(1.0-cruise))
+	camera.position = target + heading*radius + Vector3(0, clearance, 6.0)*lift
 
 	# Interpolate between fixed headings while clearing the departure world.
 	# Interpolating two moving headings can flip at 180 degrees on a far-side launch.
@@ -150,9 +155,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					narration.play()
 			KEY_SPACE: toggle_pause()
 			KEY_F: toggle_fullscreen()
-			KEY_ESCAPE:
-				if get_window().mode == Window.MODE_FULLSCREEN:
-					toggle_fullscreen()
 			KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN:
 				if destination == current:
 					var directions := {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT,
